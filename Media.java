@@ -1,4 +1,4 @@
-public class Media{
+public abstract class Media{
 
     protected char type;
     protected String title;
@@ -34,7 +34,7 @@ public class Media{
     //getters (accessors)
     public char getType() { return type; }
     public String getTitle() { return title; }
-    public String Author() { return author; }
+    public String getAuthor() { return author; }
     public int getRating() { return rating; }
     public String getGenre() { return genre; }
     public int getLength() { return length; }
@@ -49,8 +49,5 @@ public class Media{
     public void setLength(int len) { this.length = len; }
     public void setYearReleased(int year) { this.yearReleased = year; }
 
-    public String printMedia() {
-        String out = String.format("%-37s%10d%10d     %-23s%7s\n",title, yearReleased, rating, genre, type);
-        return out;
-    }
+    public abstract String printMedia();
 }

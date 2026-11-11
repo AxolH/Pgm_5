@@ -36,14 +36,18 @@ S,Rock
 S,none
 L,Hidden Figures
 L,Lost
+L
+L,Superman
 L,Dune
 F,Octavia Spencer
 F,Harrison Ford
+F
 F,Victor Lee
 K,Harrison Ford
 K,Steven Spielberg
 K,Bee Gees
 K,Beatles
+K
 A
 T
 Q

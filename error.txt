@@ -14,11 +14,17 @@ Previous record has an error in the rating
 ERROR: B,Crime and Punishment,Fyodor Dostoevsky,7,Crime Fiction,576,1866,15
 Previous record has an error in year
 
+ERROR: B,Watchmen,Alan Moore,8,Sci-Fi,416,1987,ERROR
+Previous record has an java.lang.NumberFormatException: For input string: "ERROR" error
+
 ERROR: S,Baba Yetu,Christopher Tin,10,Choir,203,2025,0
 Previous record has an error in year
 
 ERROR: S,Blinding Lights,the Weeknd,10,9,INVALID,2020,1
 Previous record has an java.lang.NumberFormatException: For input string: "INVALID" error
+
+ERROR: S,Stayin' Alive,Bee Gees,10,Pop,419,1979,ERROR
+Previous record has an java.lang.NumberFormatException: For input string: "ERROR" error
 
 Error in the rating provided: 11
 
@@ -32,30 +38,24 @@ Respect contains an error in a numeric field
 
 Strawberry Fields Forever contains an error in a numeric field
 
+Strawberry Fields Forever contains an error in a numeric field
+
+Close Encounters contains an error in a numeric field
+
 The Brothers Hawthorne contains an error in a numeric field
 
 Lessons in Chemistry contains an error in the year: 2026
 
 Error in the rating provided: 15
 
-Invalid command: K
+Lost is not found in your list
 
-Invalid command: L
+Command L does not contain a string.
 
-Invalid command: L
+Command F does not contain a string.
 
-Invalid command: L
+Victor Lee is not in any movies in your list
 
-Invalid command: F
+Harrison Ford is not in any media in your list
 
-Invalid command: F
-
-Invalid command: F
-
-Invalid command: K
-
-Invalid command: K
-
-Invalid command: K
-
-Invalid command: K
+Command K does not contain a string.

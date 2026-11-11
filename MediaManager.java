@@ -44,10 +44,39 @@ public class MediaManager {
                         int yearReleased = Integer.parseInt(tokens[6]);
                         // catching if the year is valid
                         if (yearReleased < 1920 || yearReleased > 2024) throw new IllegalArgumentException("error in year");
+                        //All of the above are necessary components for all media types.
 
-                        // If everything is good, add it to the library ArrayList
-                        Media i = new Media(type, title, author, rating, genre, length, yearReleased);
-                        library.add(i);
+
+                        if (type == 'M'){
+                            ArrayList<String> stars = new ArrayList<>();
+                            //Adding the remaining tokens as stars for the movie
+                            for (int i = 7; i < tokens.length; i++){
+                                stars.add(tokens[i]);
+                            }
+
+                            Media i = new Movie(type, title, author, rating, genre, length, yearReleased, stars);
+                            library.add(i);
+                        } else if (type == 'S'){
+                            //Automatically throws an error if token 7 is not a valid integer
+                            int top40Num = Integer.parseInt(tokens[7]); 
+                            boolean top40;
+
+                            //Throwing if token 7 is not 0 or 1
+                            if (top40Num != 1 && top40Num != 0) throw new IllegalArgumentException("error in top 40 T/F");
+                            //Setting the top40 boolean based on the token 7 value
+                            if (top40Num == 1)
+                                top40 = true;
+                            else
+                                top40 = false;
+
+                            Media i = new Song(type, title, author, rating, genre, length, yearReleased, top40);
+                            library.add(i);
+                        } else if (type == 'B'){
+                            int NYTweeks = Integer.parseInt(tokens[7]); //Auto throws error if token 7 is not a valid integer
+                            Media i = new Book(type, title, author, rating, genre, length, yearReleased, NYTweeks);
+                            library.add(i);
+                        }
+                
                     }
                 } catch (NumberFormatException e) {
                     errorWriter.write("\nERROR: " + line + "\nPrevious record has an " + e + " error\n");
@@ -83,49 +112,142 @@ public class MediaManager {
             ratingSearch = false;
 
 
-        //Begin of base information for printing
-        //This if-else block is purely to decide which list is being printed
-        report.println("\n\n\n++++++++++++++++++++++++++++++++++++++++++++++++++++");
+        //Basic printing for each media list type
+        report.println("\n\n\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
         if (command.equals("M")){
             typeStr = "movie";
             report.println("    YOUR MOVIE LIST");
+            report.println(String.format("        %-29s%10s%10s      %-23s%7s     %-15s", "TITLE", "YEAR", "RATING", "GENRE", "TYPE", "STARS"));
         }
         else if (command.equals("B")){
             typeStr = "book";
             report.println("    YOUR BOOK LIST");
+            report.println(String.format("        %-29s%10s%10s      %-23s%7s     %-15s", "TITLE", "YEAR", "RATING", "GENRE", "TYPE", "NYT LIST"));
         }
         else if (command.equals("S")) {
             typeStr = "song";
             report.println("    YOUR SONG LIST");
+            report.println(String.format("        %-29s%10s%10s      %-23s%7s     %-15s", "TITLE", "YEAR", "RATING", "GENRE", "TYPE", "TOP 40"));
         }
         else{ 
             typeStr = "media";
             report.println("    YOUR MEDIA LIST");
+            report.println(String.format("        %-29s%10s%10s      %-23s%7s", "TITLE", "YEAR", "RATING", "GENRE", "TYPE"));
         }
-        report.println(String.format("%-37s%10s%10s      %-23s%7s%n", "TITLE", "YEAR", "RATING", "GENRE", "TYPE"));
-        //End of base information for printing
 
         if (!genreSearch && !ratingSearch){ 
         // if block for if the search doesn't look for genre or rating
-            for (Media i : library){
-                if (command.equals("A") || i.getType() == wantedType)
-                    report.print(i.printMedia());
+            switch (wantedType){
+                case 'M':
+                    for (Media m : library){
+                        if (m instanceof Movie)
+                            report.print(m.printMedia());                        
+                    }
+                    break;
+
+                case 'B':
+                    for (Media m : library){
+                        if (m instanceof Book)
+                            report.print(m.printMedia());
+                    }
+                    break;
+
+                case 'S':
+                    for (Media m : library){
+                        if (m instanceof Song)
+                            report.print(m.printMedia());                        
+                    }
+                    break;
+
+                case 'A':
+                    for (Media m : library){
+                        report.print(m.printMedia());
+                    }
+                    break;
+
             }
+
         } else if (ratingSearch){
         // else-if block for if the search wants a specific rating or higher
-            for (Media i : library){
-                if ((command.equals("A") || i.getType() == wantedType) && i.getRating() >= wantedRating){
-                    criteriaFound = true;
-                    report.print(i.printMedia());
-                }
+            switch (wantedType){
+                case 'M':
+                    for (Media m : library){
+                        if (m instanceof Movie && m.getRating() >= wantedRating){
+                            criteriaFound = true; //Variable for future use to indicate if any media met the criteria
+                            report.print(m.printMedia());
+                        }
+                    }
+                    break;
+
+                case 'B':
+                    for (Media m : library){
+                        if (m instanceof Book && m.getRating() >= wantedRating){
+                            criteriaFound = true; //Same as before, indicates if any media met the criteria
+                            report.print(m.printMedia());
+                        }
+                    }
+                    break;
+
+                case 'S':
+                    for (Media m : library){
+                        if (m instanceof Song && m.getRating() >= wantedRating){
+                            criteriaFound = true; //Same as before
+                            report.print(m.printMedia());
+                        }
+                    }
+                    break;
+
+                case 'A':
+                    for (Media m : library){
+                        if (m.getRating() >= wantedRating){
+                            criteriaFound = true;
+                            report.print(m.printMedia());
+                        }
+                    }
+                    break;
+
             }
+
         } else if (genreSearch){
         // else-if block for if the search wants a specific genre
-            for (Media i : library){
-                if ((command.equals("A") || i.getType() == wantedType) && i.getGenre().equals(wantedGenre)){
-                    criteriaFound = true;
-                    report.print(i.printMedia());
-                }
+
+            switch (wantedType){
+                case 'M':
+                    for (Media m : library){
+                        if (m instanceof Movie && m.getGenre().equals(wantedGenre)){
+                            criteriaFound = true;
+                            report.print(m.printMedia());
+                        }
+                    }
+                    break;
+
+                case 'B':
+                    for (Media m : library){
+                        if (m instanceof Book && m.getGenre().equals(wantedGenre)){
+                            criteriaFound = true;
+                            report.print(m.printMedia());
+                        }
+                    }
+                    break;
+
+                case 'S':
+                    for (Media m : library){
+                        if (m instanceof Song && m.getGenre().equals(wantedGenre)){
+                            criteriaFound = true;
+                            report.print(m.printMedia());
+                        }
+                    }
+                    break;
+
+                case 'A':
+                    for (Media m : library){
+                        if (m.getGenre().equals(wantedGenre)){
+                            criteriaFound = true;
+                            report.print(m.printMedia());
+                        }
+                    }
+                    break;
+
             }
         }
 
@@ -164,8 +286,31 @@ public class MediaManager {
                 int yearReleased = Integer.parseInt(tokens[7]);
                 if (yearReleased < 1920 || yearReleased > 2024) throw new IllegalArgumentException("the year: " + yearReleased);
 
-                Media i = new Media(type, title, author, rating, genre, length, yearReleased);
-                library.add(i);
+                //Does the same thing as readDataFile for determining the type of media and handling its specific fields
+                if (type == 'M'){
+                    ArrayList<String> stars = new ArrayList<>();
+                    for (int i = 8; i < tokens.length; i++){
+                        stars.add(tokens[i]);
+                    }
+
+                    Media i = new Movie(type, title, author, rating, genre, length, yearReleased, stars);
+                    library.add(i);
+                } else if (type == 'S'){
+                    int top40Num = Integer.parseInt(tokens[8]);
+                    boolean top40;
+
+                    if (top40Num != 1 && top40Num != 0) throw new NumberFormatException(); //Same error handling as in readDataFile
+                    if (top40Num == 1)
+                        top40 = true;
+                    else
+                        top40 = false;
+                    Media i = new Song(type, title, author, rating, genre, length, yearReleased, top40);
+                    library.add(i);
+                } else if (type == 'B'){
+                    int NYTweeks = Integer.parseInt(tokens[8]);
+                    Media i = new Book(type, title, author, rating, genre, length, yearReleased, NYTweeks);
+                    library.add(i);
+                }
 
                 // Will return confirmation that everything worked if no exception thrown.
                 String confirmed = "\n" + title + " was added to your list\n";
@@ -184,6 +329,52 @@ public class MediaManager {
         return "null";
     }
 
+    /* 
+    PRE: Accepts report file path, Media ArrayList from main, a command character, and a search term.
+    POST: Finds media based on the command and search term, and prints the results to the report file.
+    */
+    public static void findMedia(PrintWriter report, ArrayList<Media> library, String command, String search){
+        char com = command.charAt(0);
+
+        report.println("\n\n\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+        switch (com){
+            case 'K': //Keyword/Author search
+                report.println("MEDIA WITH KEYNAME: " + search);
+                report.println(String.format("    %-33s%10s%10s      %-23s%7s", "TITLE", "YEAR", "RATING", "GENRE", "TYPE"));
+                for (Media m : library){
+                    if (m.getAuthor().equals(search)){
+                        report.print(m.printMedia());
+                    }
+                }
+                break;
+            case 'L': //List stars in a movie
+                report.println("STARS IN THE MOVIE: " + search);
+                for (Media m : library){
+                    if (m instanceof Movie){
+                        if (m.getTitle().equals(search)){
+                            ArrayList<String> starsList = ((Movie) m).getStars();
+                            String stars = String.join(", ", starsList);
+                            report.println(stars);
+                        }
+                    }
+                }
+                break;
+            case 'F': //Find movies starring a specific actor
+                report.println("MOVIES STARRING: " + search);
+                report.println(String.format("    %-33s%10s%10s      %-23s%7s", "TITLE", "YEAR", "RATING", "GENRE", "TYPE"));
+                for (Media m : library){
+                    if (m instanceof Movie){
+                        ArrayList<String> starsList = ((Movie) m).getStars();
+                        if (starsList.contains(search)){
+                            report.print(m.printMedia());
+                        }
+                    }
+                }
+                break;
+        }
+
+    }
+
     /*
     PRE: Accepts report file path and Media ArrayList from main.
     POST: Counts the totals of each media type and then prints it to the
@@ -196,10 +387,10 @@ public class MediaManager {
         Media.mediaCounts[2] = 0;
 
         // For loop to track the total number of each type.
-        for (Media i : library){
-            if (i.getType() == 'M')      //Movies
+        for (Media m : library){
+            if (m instanceof Movie)      //Movies
                 Media.mediaCounts[0]++;
-            else if (i.getType() == 'B') //Books
+            else if (m instanceof Book) //Books
                 Media.mediaCounts[1]++;
             else                         //Songs
                 Media.mediaCounts[2]++;
